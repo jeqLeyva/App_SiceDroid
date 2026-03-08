@@ -64,6 +64,12 @@ interface SicenetDao {
     @Query("SELECT * FROM carga_academica")
     fun getCargaCursor(): Cursor
 
+    @Query("SELECT * FROM parciales")
+    fun getParcialesCursor(): Cursor
+
+    @Query("SELECT * FROM finales")
+    fun getFinalesCursor(): Cursor
+
     // --- FUNCIONES DE SINCRONIZACIÓN (EVITA DUPLICADOS) ---
     // Estas funciones aseguran que la tabla se limpie antes de insertar lo nuevo
 

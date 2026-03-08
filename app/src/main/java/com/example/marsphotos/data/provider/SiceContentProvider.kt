@@ -5,27 +5,28 @@ import android.content.ContentValues
 import android.content.UriMatcher
 import android.database.Cursor
 import android.net.Uri
-import com.example.marsphotos.data.local.SicenetDatabase // Importa tu clase de base de datos Room
+import com.example.marsphotos.data.local.SicenetDatabase
 
 class SiceContentProvider : ContentProvider() {
 
+    // Identificadores para el UriMatcher
     private val KARDEX = 100
     private val CARGA_ACADEMICA = 200
+    private val PARCIALES = 300
+    private val FINALES = 400
 
     // Configuración del UriMatcher para saber qué tabla nos están pidiendo
     private val uriMatcher = UriMatcher(UriMatcher.NO_MATCH).apply {
         addURI(AUTHORITY, "kardex", KARDEX)
         addURI(AUTHORITY, "carga_academica", CARGA_ACADEMICA)
+        addURI(AUTHORITY, "parciales", PARCIALES)
+        addURI(AUTHORITY, "finales", FINALES)
     }
 
     override fun onCreate(): Boolean {
-        // Retornamos true indicando que el provider se cargó correctamente
         return true
     }
 
-    // ==========================================
-    // MÉTODO READ (LECTURA)
-    // ==========================================
     override fun query(
         uri: Uri,
         projection: Array<out String>?,
@@ -36,29 +37,25 @@ class SiceContentProvider : ContentProvider() {
         val context = context ?: return null
 
         // Obtenemos la instancia de tu base de datos Room
-        // Asegúrate de usar el método correcto con el que inicializas tu Room DB
-        val database = SicenetDatabase.getDatabase(context)
+        val db = SicenetDatabase.getDatabase(context)
+        val dao = db.sicenetDao()
 
-        return when (uriMatcher.match(uri)) {
-            KARDEX -> {
-                // Llamamos a la función que devuelve el Cursor en el DAO
-                database.sicenetDao().getKardexCursor()
-            }
-            CARGA_ACADEMICA -> {
-                // Llamamos a la función que devuelve el Cursor en el DAO
-                database.sicenetDao().getCargaCursor()
-            }
+        // Dependiendo de la URI, ejecutamos la consulta correspondiente en el DAO
+        val cursor: Cursor = when (uriMatcher.match(uri)) {
+            KARDEX -> dao.getKardexCursor()
+            CARGA_ACADEMICA -> dao.getCargaCursor()
+            PARCIALES -> dao.getParcialesCursor()
+            FINALES -> dao.getFinalesCursor()
             else -> throw IllegalArgumentException("URI desconocida: $uri")
         }
+
+        // Notifica a los observadores si hay cambios en los datos
+        cursor.setNotificationUri(context.contentResolver, uri)
+        return cursor
     }
 
-    // ==========================================
-    // MÉTODOS WRITE (ESCRITURA)
-    // ==========================================
     override fun insert(uri: Uri, values: ContentValues?): Uri? {
-        // Aquí implementarías la lógica para insertar datos usando Room
-        // O lanzar una excepción si solo quieres que sea de solo lectura por ahora
-        throw UnsupportedOperationException("Operación de inserción no soportada aún")
+        throw UnsupportedOperationException("Operación de inserción bloqueada por seguridad")
     }
 
     override fun update(
@@ -67,17 +64,19 @@ class SiceContentProvider : ContentProvider() {
         selection: String?,
         selectionArgs: Array<out String>?
     ): Int {
-        throw UnsupportedOperationException("Operación de actualización no soportada aún")
+        throw UnsupportedOperationException("Operación de actualización bloqueada por seguridad")
     }
 
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int {
-        throw UnsupportedOperationException("Operación de borrado no soportada aún")
+        throw UnsupportedOperationException("Operación de borrado bloqueada por seguridad")
     }
 
     override fun getType(uri: Uri): String? {
         return when (uriMatcher.match(uri)) {
             KARDEX -> "vnd.android.cursor.dir/vnd.$AUTHORITY.kardex"
             CARGA_ACADEMICA -> "vnd.android.cursor.dir/vnd.$AUTHORITY.carga_academica"
+            PARCIALES -> "vnd.android.cursor.dir/vnd.$AUTHORITY.parciales"
+            FINALES -> "vnd.android.cursor.dir/vnd.$AUTHORITY.finales"
             else -> throw IllegalArgumentException("URI desconocida: $uri")
         }
     }
@@ -86,8 +85,10 @@ class SiceContentProvider : ContentProvider() {
         // La autoridad debe ser exactamente igual a la del AndroidManifest
         const val AUTHORITY = "com.example.marsphotos.provider"
 
-        // URIs públicas para que otras apps las consulten
+        // URIs públicas para que otras apps las consulten (como tu Cliente_Sice)
         val URI_KARDEX: Uri = Uri.parse("content://$AUTHORITY/kardex")
         val URI_CARGA: Uri = Uri.parse("content://$AUTHORITY/carga_academica")
+        val URI_PARCIALES: Uri = Uri.parse("content://$AUTHORITY/parciales")
+        val URI_FINALES: Uri = Uri.parse("content://$AUTHORITY/finales")
     }
 }
