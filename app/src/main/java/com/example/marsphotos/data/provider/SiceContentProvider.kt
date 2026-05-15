@@ -39,7 +39,7 @@ class SiceContentProvider : ContentProvider() {
         val db = SicenetDatabase.getDatabase(context)
         val dao = db.sicenetDao()
 
-        // Dependiendo de la URI, ejecutamos la consulta correspondiente en el DAO
+
         val cursor: Cursor = when (uriMatcher.match(uri)) {
             KARDEX -> dao.getKardexCursor()
             CARGA_ACADEMICA -> dao.getCargaCursor()
