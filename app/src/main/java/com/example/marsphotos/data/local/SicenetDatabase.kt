@@ -18,7 +18,7 @@ import com.example.marsphotos.model.ProfileStudent
         CalificacionFinal::class,
         ProfileStudent::class
     ],
-    version = 3, // <-- VERSIÓN ACTUALIZADA A 3 PARA LIMPIAR LA CACHÉ
+    version = 3,
     exportSchema = false
 )
 abstract class SicenetDatabase : RoomDatabase() {
