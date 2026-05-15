@@ -36,7 +36,6 @@ class SiceContentProvider : ContentProvider() {
     ): Cursor? {
         val context = context ?: return null
 
-        // Obtenemos la instancia de tu base de datos Room
         val db = SicenetDatabase.getDatabase(context)
         val dao = db.sicenetDao()
 
